@@ -90,7 +90,7 @@ public class PcManager : MonoBehaviour
     {
         // Hide the app and show the show button
         app.gameObject.SetActive(false);
-        var screen = GameObject.Find("Screen");
+        var screen = GameObject.Find("PcScreen");
         var showButton = screen.transform.GetChild(4);
         showButton.gameObject.SetActive(true);
     }
@@ -99,7 +99,7 @@ public class PcManager : MonoBehaviour
     {
         // Set the app to full screen size and position
         app.transform.localScale = new Vector3(100, 95, 1);
-        app.transform.localPosition = new Vector3(0, -1, -0.15f);
+        app.transform.localPosition = new Vector3(0, -2, -0.15f);
         // Change the full screen button method to make normal
         var buttons = app.transform.GetChild(0).transform.GetChild(0);
         var fullScreenButton = buttons.GetChild(1).GetComponent<UnityEngine.UI.Button>();
@@ -112,7 +112,7 @@ public class PcManager : MonoBehaviour
     public void ShowApp() {
         // Show the app and hide the show button
         app.gameObject.SetActive(true);
-        var screen = GameObject.Find("Screen");
+        var screen = GameObject.Find("PcScreen");
         var showButton = screen.transform.GetChild(4);
         showButton.gameObject.SetActive(false);
     }

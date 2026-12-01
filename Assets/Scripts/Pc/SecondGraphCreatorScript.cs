@@ -51,7 +51,7 @@ public class SecondGraphCreatorScript : MonoBehaviour
 
     }
 
-    void AddLineToGraph(float voltage, float amperage)
+    public void AddLineToGraph(float voltage, float amperage)
     {
         // Calculate graph coordinates
         var x = voltage;

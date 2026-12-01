@@ -13,11 +13,12 @@ public class AppScript : MonoBehaviour
     GameObject graphicPage;
     GameObject resultPage;
     GraphCreatorScript graphCreatorScript;
+    SecondGraphCreatorScript secondGraphCreatorScript;
     // Saved voltages for graphing
     List<double> savedVoltages;
+    List<double> savedTemperatures;
     // User inputs
     float tempInput;
-    int powerInput;
     // Temperature
     TextMeshProUGUI tempField;
     int heatAmount = 0;
@@ -34,7 +35,9 @@ public class AppScript : MonoBehaviour
         graphicPage = gameObject.transform.GetChild(1).gameObject;
         resultPage = gameObject.transform.GetChild(2).gameObject;
         graphCreatorScript = gameObject.transform.GetComponent<GraphCreatorScript>();
+        secondGraphCreatorScript = gameObject.transform.GetComponent <SecondGraphCreatorScript>();
         savedVoltages = new List<double>();
+        savedTemperatures = new List<double>();
         tempField = resultPage.transform.GetChild(1).GetChild(1).GetComponent<TextMeshProUGUI>();
         tempField.text = NormaliseValue((float)contraptionZoneData.RoomTemperature + 273, 1);
     }
@@ -53,20 +56,24 @@ public class AppScript : MonoBehaviour
         //Debug.Log(timer);
         if (heatAmount < 20 && contraptionZoneData.IsFurnaceOn)
         {
-            if (timer > 3000)
+            if (timer > 300)
             {
                 tempField.text = NormaliseValue(float.Parse(tempField.text) + 2, 1);
+                contraptionZoneData.RoomTemperature += 2;
                 heatAmount += 2;
                 timer = 0;
+                MonitoreRevAmperage();
             }
         }
         else if (heatAmount > 0 && !contraptionZoneData.IsFurnaceOn)
         {
-            if (timer > 3000)
+            if (timer > 300)
             {
                 tempField.text = NormaliseValue(float.Parse(tempField.text) - 1, 1);
+                --contraptionZoneData.RoomTemperature;
                 --heatAmount;
                 timer = 0;
+                MonitoreRevAmperage();
             }
         }
         else
@@ -149,7 +156,17 @@ public class AppScript : MonoBehaviour
 
     public void AddSecondData()
     {
-
+        var temperatureField = transform.GetChild(2).GetChild(1);
+        var temperatureText = temperatureField.GetChild(1).GetComponent<TextMeshProUGUI>();
+        var temperatureValue = float.Parse(temperatureText.text);
+        var amperageField = transform.GetChild(2).GetChild(2);
+        var amperageText = amperageField.GetChild(1).GetComponent<TextMeshProUGUI>();
+        var amperageValue = float.Parse(amperageText.text);
+        if (savedTemperatures.Contains(System.Math.Round(temperatureValue, 3)) || !contraptionZoneData.IsSystemOn 
+            || contraptionZoneData.currentConnection != CircuitType.Reverse) return;
+        savedTemperatures.Add(System.Math.Round(temperatureValue, 3));
+        secondGraphCreatorScript.AddLineToGraph(1000 / temperatureValue, 
+            (float)System.Math.Log(System.Math.Abs(amperageValue)));
     }
 
     public void ShowResultPage()
@@ -184,7 +201,7 @@ public class AppScript : MonoBehaviour
             {
                 tempInput = newTempInput;
                 // Check if input is within 5% of expected value and update color accordingly
-                if (System.Math.Abs(tempInput - contraptionZoneData.RoomTemperature) < 0.2)
+                if (System.Math.Abs(tempInput - (contraptionZoneData.RoomTemperature - heatAmount)) < 0.2)
                 {
                     //tempInputField.textComponent.color = Color.green;
                     IsTempCorrect = true;

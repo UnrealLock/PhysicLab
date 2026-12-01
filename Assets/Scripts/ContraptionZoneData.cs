@@ -6,7 +6,7 @@ public class ContraptionZoneData : MonoBehaviour
     [SerializeField] private OnSwitchButtonScript onSwitchSystemData;
     [SerializeField] private SocketsSystemScript socketsSystemScript;
     public bool IsSystemOn => onSwitchSystemData != null && onSwitchSystemData.IsActivated;
-    [SerializeField] public bool IsFurnaceOn = false;
+    public bool IsFurnaceOn = false;
     public CircuitType currentConnection => socketsSystemScript.AssembledCircuit;
 
     // Values of the contraption
