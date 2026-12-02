@@ -1,12 +1,15 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class OnFurnaceButtonScript : MonoBehaviour, IClickable
 {
+    [SerializeField] private GameObject message;
     ContraptionZoneData contraptionZoneData;
-    // Cooldown flag
-    private bool isCooldown = false;
+    SocketsSystemScript socketsSystemScript;
+
+    // Flag to indicate if the system is activated
+    public bool IsActivated = false;
+
     // Rotation delta for visual effect
     private float rotationDelta = 15f;
 
@@ -16,12 +19,16 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
     void Start()
     {
         contraptionZoneData = GameObject.FindGameObjectWithTag("ContraptionZone").GetComponent<ContraptionZoneData>();
+        socketsSystemScript = GameObject.FindGameObjectWithTag("SocketsSystem").transform.GetComponent<SocketsSystemScript>();
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        if (!socketsSystemScript.IsAllMatched && IsActivated)
+        {
+            FinishFurnace();
+        }
     }
     void StartFurnace()
     {
@@ -40,6 +47,7 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
         transform.eulerAngles = rot;
         // Set activated flag
         contraptionZoneData.IsFurnaceOn = true;
+        IsActivated = true;
     }
 
     public void FinishFurnace()
@@ -57,27 +65,37 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
         transform.eulerAngles = rot;
         // Reset activated flag
         contraptionZoneData.IsFurnaceOn = false;
+        IsActivated = false;
     }
 
     System.Collections.IEnumerator Cooldown(float cooldownTimer)
     {
         // Set cooldown flag and wait for the specified time
-        isCooldown = true;
         yield return new WaitForSeconds(cooldownTimer);
-        isCooldown = false;
+    }
+
+    IEnumerator ShowMessage() // message if the sockets are matched wrong
+    {
+        message.SetActive(true);
+        yield return new WaitForSeconds(1.2f);
+        message.SetActive(false);
     }
 
     public void OnLeftClick()
     {
-        if (!contraptionZoneData.IsFurnaceOn)
+        if (!contraptionZoneData.IsFurnaceOn && socketsSystemScript.IsAllMatched && !IsActivated)
         {
             StartFurnace();
             StartCoroutine(Cooldown(0.5f));
         }
-        else
+        else if (socketsSystemScript.IsAllMatched && IsActivated)
         {
             FinishFurnace();
             StartCoroutine(Cooldown(0.5f));
+        }
+        else
+        {
+            StartCoroutine(ShowMessage());
         }
     }
 
