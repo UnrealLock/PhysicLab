@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class SecondGraphCreatorScript : MonoBehaviour
 {
+    ContraptionZoneData contraptionZoneData;
     // Test graph data
     List<double> testXList = new List<double>() { 3.1, 3.15, 3.2, 3.25, 3.3, 3.35, 3.4 };
     List<double> testYList = new List<double>() { 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3 };
@@ -25,6 +26,7 @@ public class SecondGraphCreatorScript : MonoBehaviour
     // First graph values for scaling
     double xFirstValue = 0.1;
     double yFirstValue = 0.1;
+    double yTrueFirstValue = 0;
     // References to game objects
     GameObject graphField;
     GameObject dotObj;
@@ -34,6 +36,7 @@ public class SecondGraphCreatorScript : MonoBehaviour
     public bool IsGraphicExist => xList.Count > 0;
     void Start()
     {
+        contraptionZoneData = GameObject.FindGameObjectWithTag("ContraptionZone").GetComponent<ContraptionZoneData>();
         // Initialize references
         graphField = transform.GetChild(2).GetChild(3).GetChild(1).gameObject;
         zero = transform.GetChild(2).GetChild(3).GetChild(0).localPosition;
@@ -42,6 +45,13 @@ public class SecondGraphCreatorScript : MonoBehaviour
         // Load dot and line prefabs
         dotObj = Resources.Load<GameObject>("Objects/Pc/App/Dot");
         lineObj = Resources.Load<GameObject>("Objects/Pc/App/Line");
+        var mn = Math.Exp((-1 * contraptionZoneData.PermZone * ContraptionZoneData.elCharge)
+            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
+        var exponent = Math.Exp(1 * ContraptionZoneData.elCharge * -0.3
+            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
+        var revAmperageNew = mn * 10e5 * (exponent - 1);
+        var upBound = Math.Round(Math.Log(Math.Abs(revAmperageNew)), 1, MidpointRounding.AwayFromZero);
+        yTrueFirstValue = upBound - (transform.GetChild(2).transform.GetChild(3).GetChild(2).childCount - 1) * 0.1;
         //AddTestLines();
     }
 
@@ -58,7 +68,7 @@ public class SecondGraphCreatorScript : MonoBehaviour
         var y = amperage;
         // Adjust x coordinate to align with graph scale
         x -= 3.1f;
-        y -= 0.7f;
+        y -= (float)yTrueFirstValue;
         // Store coordinates in lists
         xList.Add(x);
         yList.Add(y);
@@ -68,27 +78,27 @@ public class SecondGraphCreatorScript : MonoBehaviour
         // Set dot position based on graph coordinates, scaling, and pixel size
         dot.transform.localPosition = new Vector3((float)(zero.x + x * pixelSize * xPixels / xFirstValue),
             (float)(zero.y + y * scale * pixelSize * yPixels / yFirstValue), -105f);
-        if (xList.Count > 1)
-        {
-            // If there is more than one point, draw a line connecting the last two points
-            var previousDotPosition = new Vector3((float)(zero.x + xList[xList.Count - 2] * pixelSize * xPixels / xFirstValue),
-                (float)(zero.y + yList[yList.Count - 2] * scale * pixelSize * yPixels / yFirstValue), -10f);
-            var line = Instantiate(lineObj);
-            line.transform.SetParent(graphField.transform, false);
-            // Set line position to midpoint between current and previous dot
-            line.transform.localPosition = (dot.transform.localPosition + previousDotPosition) / 2;
-            // Calculate angle for line rotation based on slope between points
-            var angleRad = Math.Atan((dot.transform.localPosition.y - previousDotPosition.y) /
-                (dot.transform.localPosition.x - previousDotPosition.x));
-            var angleDeg = angleRad * Mathf.Rad2Deg;
-            line.transform.localRotation = Quaternion.Euler(0, 0, 90 + (float)angleDeg);
-            // Calculate length of line based on distance between points
-            var dx = dot.transform.localPosition.x - previousDotPosition.x;
-            var dy = dot.transform.localPosition.y - previousDotPosition.y;
-            var lineLength = (float)Math.Sqrt(dx * dx + dy * dy);
-            // Scale line to match calculated length
-            line.transform.localScale = new Vector3(0.5f, lineLength / 2f, 0.5f);
-        }
+        //if (xList.Count > 1)
+        //{
+        //    // If there is more than one point, draw a line connecting the last two points
+        //    var previousDotPosition = new Vector3((float)(zero.x + xList[xList.Count - 2] * pixelSize * xPixels / xFirstValue),
+        //        (float)(zero.y + yList[yList.Count - 2] * scale * pixelSize * yPixels / yFirstValue), -10f);
+        //    var line = Instantiate(lineObj);
+        //    line.transform.SetParent(graphField.transform, false);
+        //    // Set line position to midpoint between current and previous dot
+        //    line.transform.localPosition = (dot.transform.localPosition + previousDotPosition) / 2;
+        //    // Calculate angle for line rotation based on slope between points
+        //    var angleRad = Math.Atan((dot.transform.localPosition.y - previousDotPosition.y) /
+        //        (dot.transform.localPosition.x - previousDotPosition.x));
+        //    var angleDeg = angleRad * Mathf.Rad2Deg;
+        //    line.transform.localRotation = Quaternion.Euler(0, 0, 90 + (float)angleDeg);
+        //    // Calculate length of line based on distance between points
+        //    var dx = dot.transform.localPosition.x - previousDotPosition.x;
+        //    var dy = dot.transform.localPosition.y - previousDotPosition.y;
+        //    var lineLength = (float)Math.Sqrt(dx * dx + dy * dy);
+        //    // Scale line to match calculated length
+        //    line.transform.localScale = new Vector3(0.5f, lineLength / 2f, 0.5f);
+        //}
     }
 
     public void AddTestLines()

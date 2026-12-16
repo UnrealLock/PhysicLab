@@ -21,9 +21,10 @@ public class AppScript : MonoBehaviour
     float tempInput;
     // Temperature
     TextMeshProUGUI tempField;
-    int heatAmount = 0;
+    double heatAmount = 0;
     int timer = 0;
-
+    //Flags
+    bool RandomRevAmpCooldown = false;
     //For Tasks
     public bool IsTempCorrect = false;
 
@@ -39,7 +40,8 @@ public class AppScript : MonoBehaviour
         savedVoltages = new List<double>();
         savedTemperatures = new List<double>();
         tempField = resultPage.transform.GetChild(1).GetChild(1).GetComponent<TextMeshProUGUI>();
-        tempField.text = NormaliseValue((float)contraptionZoneData.RoomTemperature + 273, 1);
+        //tempField.text = NormaliseValue((float)contraptionZoneData.RoomTemperature + 273, 1);
+        SetSecondGraph();
     }
 
     // Update is called once per frame
@@ -48,30 +50,35 @@ public class AppScript : MonoBehaviour
         // Monitor data and check user inputs
         MonitoreVoltage();
         CheckDataCorrect();
+        MonitoreTemperature();
+        AddRandomToRevAmperage();
     }
 
     void FixedUpdate()
     {
+        int changeValueTime = 300;
+        int updateRate = 50;
         ++timer;
         //Debug.Log(timer);
-        if (heatAmount < 20 && contraptionZoneData.IsFurnaceOn)
+        heatAmount = System.Math.Round(heatAmount, 6);
+        if (heatAmount < 19.99 && contraptionZoneData.IsFurnaceOn)
         {
-            if (timer > 300)
+            if (timer > changeValueTime / updateRate)
             {
-                tempField.text = NormaliseValue(float.Parse(tempField.text) + 2, 1);
-                contraptionZoneData.RoomTemperature += 2;
-                heatAmount += 2;
+                heatAmount += 2.0 / updateRate;
+                contraptionZoneData.RoomTemperature += 2.0 / updateRate;
+                tempField.text = NormaliseValue((float)contraptionZoneData.RoomTemperature + 273, 1);
                 timer = 0;
                 MonitoreRevAmperage();
             }
         }
         else if (heatAmount > 0 && !contraptionZoneData.IsFurnaceOn)
         {
-            if (timer > 300)
+            if (timer > changeValueTime / updateRate)
             {
-                tempField.text = NormaliseValue(float.Parse(tempField.text) - 1, 1);
-                --contraptionZoneData.RoomTemperature;
-                --heatAmount;
+                heatAmount -= 1.0 / updateRate;
+                contraptionZoneData.RoomTemperature -= 1.0 / updateRate;
+                tempField.text = NormaliseValue((float)contraptionZoneData.RoomTemperature + 273, 1);
                 timer = 0;
                 MonitoreRevAmperage();
             }
@@ -114,12 +121,14 @@ public class AppScript : MonoBehaviour
         if (!contraptionZoneData.IsSystemOn || contraptionZoneData.currentConnection == CircuitType.Reverse)
             amperageNew = 0.0;
         contraptionZoneData.Amperage = amperageNew;
-        amperageText.text = NormaliseValue((float)System.Math.Round(amperageNew, 2), 2);
+        var newAmperageText = NormaliseValue((float)System.Math.Round(amperageNew, 2), 2);
+        while (newAmperageText.Length < 6)
+            newAmperageText = "0" + newAmperageText;
+        amperageText.text = newAmperageText;
     }
 
     void MonitoreRevAmperage()
     {
-        var random = new System.Random();
         var revAmperageField = transform.GetChild(1).GetChild(2);
         // Get reverse amperage text component
         var revAmperageText = revAmperageField.GetChild(1).GetComponent<TextMeshProUGUI>();
@@ -128,7 +137,7 @@ public class AppScript : MonoBehaviour
             / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273)));
         var exponent = Math.Exp(1 * ContraptionZoneData.elCharge * contraptionZoneData.Voltage
             / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273)));
-        var revAmperageNew = mn * 10e5 * (exponent - 1) + random.NextDouble() / 10;
+        var revAmperageNew = mn * 10e5 * (exponent - 1);
         if (!contraptionZoneData.IsSystemOn || contraptionZoneData.currentConnection == CircuitType.Forward)
             revAmperageNew = 0.0;
         contraptionZoneData.RevAmperage = revAmperageNew;
@@ -136,6 +145,38 @@ public class AppScript : MonoBehaviour
         resultPage.transform.GetChild(2).GetChild(1).GetComponent<TextMeshProUGUI>().text =
             NormaliseValue((float)System.Math.Round(revAmperageNew, 2), 2);
 
+    }
+
+    private float lastTimeUsed = -100f;
+    private const float CooldownDuration = 1f;
+
+    void AddRandomToRevAmperage()
+    {
+        if (!contraptionZoneData.IsSystemOn || contraptionZoneData.currentConnection == CircuitType.Forward)
+            return;
+        if (Time.time - lastTimeUsed < CooldownDuration)
+            return;
+        lastTimeUsed = Time.time;
+        var randomValue = UnityEngine.Random.value / 10f;
+        if (randomValue > 0.095)
+            return;
+        var revAmperageText = transform.GetChild(1).GetChild(2).GetChild(1).GetComponent<TextMeshProUGUI>();
+        revAmperageText.text = NormaliseValue((float)contraptionZoneData.RevAmperage + randomValue, 2);
+        resultPage.transform.GetChild(2).GetChild(1).GetComponent<TextMeshProUGUI>().text =
+            NormaliseValue((float)contraptionZoneData.RevAmperage + randomValue, 2);
+    }
+
+
+    void MonitoreTemperature()
+    {
+        if (contraptionZoneData.IsFurnaceOn)
+            return;
+        var temperatureText = tempField.text;
+        var newTemperatureText = resultPage.transform.GetChild(0).GetChild(2).GetComponent<TMP_InputField>().text;
+        var currentTemperature = float.Parse(temperatureText) - 273 - heatAmount;
+        float.TryParse(newTemperatureText, out var newTemperature);
+        if (System.Math.Abs(currentTemperature - newTemperature) > 0.001)
+            tempField.text = NormaliseValue(newTemperature + 273 + (float)heatAmount, 1);
     }
 
     public void AddData()
@@ -163,10 +204,27 @@ public class AppScript : MonoBehaviour
         var amperageText = amperageField.GetChild(1).GetComponent<TextMeshProUGUI>();
         var amperageValue = float.Parse(amperageText.text);
         if (savedTemperatures.Contains(System.Math.Round(temperatureValue, 3)) || !contraptionZoneData.IsSystemOn 
+            || (contraptionZoneData.Voltage + 0.3) < -0.001 || !IsTempCorrect 
             || contraptionZoneData.currentConnection != CircuitType.Reverse) return;
         savedTemperatures.Add(System.Math.Round(temperatureValue, 3));
         secondGraphCreatorScript.AddLineToGraph(1000 / temperatureValue, 
             (float)System.Math.Log(System.Math.Abs(amperageValue)));
+    }
+
+    void SetSecondGraph()
+    {
+        var labels = resultPage.transform.GetChild(3).GetChild(2);
+        var mn = Math.Exp((-1 * contraptionZoneData.PermZone * ContraptionZoneData.elCharge)
+            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
+        var exponent = Math.Exp(1 * ContraptionZoneData.elCharge * -0.3
+            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
+        var revAmperageNew = mn * 10e5 * (exponent - 1);
+        var upBound = Math.Round(Math.Log(Math.Abs(revAmperageNew)), 1, MidpointRounding.AwayFromZero);
+        for (int i = 0; i < labels.childCount; ++i)
+        {
+            labels.GetChild(i).GetComponent<TextMeshProUGUI>().text = upBound.ToString();
+            upBound -= 0.1;
+        }
     }
 
     public void ShowResultPage()

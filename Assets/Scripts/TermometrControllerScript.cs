@@ -13,16 +13,13 @@ public class TermometrControllerScript : MonoBehaviour
     {
         contraptionZoneData = GameObject.FindGameObjectWithTag("ContraptionZone").GetComponent<ContraptionZoneData>();
         text = transform.GetChild(0).GetChild(0).GetChild(1).GetComponent<TextMeshProUGUI>();
+        text.text = NormaliseValue((float)contraptionZoneData.RoomTemperature, 1) + "C";
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (System.Math.Abs(currentTemperature - contraptionZoneData.RoomTemperature) > 0.0001)
-        {
-            currentTemperature = contraptionZoneData.RoomTemperature;
-            text.text = NormaliseValue((float)currentTemperature, 2);
-        }   
+
     }
 
     string NormaliseValue(float value, int degree)

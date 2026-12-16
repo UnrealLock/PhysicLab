@@ -18,12 +18,18 @@ public class ContraptionZoneData : MonoBehaviour
     public const double elCharge = 1.6e-19;
     public const double k = 1.38e-23;
     // Start is called before the first frame update
-    void Start()
+
+    private void Awake()
     {
         // Initialize constants k and T with random values in specified ranges
         var random = new System.Random();
         RoomTemperature = 18 + random.NextDouble() * 10;
         PermZone = 0.33 + random.NextDouble() * 0.04;
+    }
+
+    void Start()
+    {
+        
     }
 
     private void Update()

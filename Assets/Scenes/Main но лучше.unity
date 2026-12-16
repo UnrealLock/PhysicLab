@@ -119,11 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &181504580 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3921396443621698623, guid: f5c9465f27168494cbc225134cce4cbe, type: 3}
-  m_PrefabInstance: {fileID: 186936034}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &186936034
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -139,6 +134,10 @@ PrefabInstance:
     - target: {fileID: 3583785127976598657, guid: f5c9465f27168494cbc225134cce4cbe, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5371231127665587783, guid: f5c9465f27168494cbc225134cce4cbe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5433941939972236989, guid: f5c9465f27168494cbc225134cce4cbe, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -470,18 +469,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ContraptionZone
       objectReference: {fileID: 0}
-    - target: {fileID: 3458352235906269913, guid: 213f43732430d8345bdf2670d1ae2dbd, type: 3}
-      propertyPath: message
-      value: 
-      objectReference: {fileID: 181504580}
-    - target: {fileID: 5383608624042468523, guid: 213f43732430d8345bdf2670d1ae2dbd, type: 3}
+    - target: {fileID: 3219080788104395835, guid: 213f43732430d8345bdf2670d1ae2dbd, type: 3}
       propertyPath: message
       value: 
       objectReference: {fileID: 1319111287}
-    - target: {fileID: 5593336880293311676, guid: 213f43732430d8345bdf2670d1ae2dbd, type: 3}
-      propertyPath: IsFurnaceOn
-      value: 0
-      objectReference: {fileID: 0}
+    - target: {fileID: 3458352235906269913, guid: 213f43732430d8345bdf2670d1ae2dbd, type: 3}
+      propertyPath: message
+      value: 
+      objectReference: {fileID: 1319111287}
     - target: {fileID: 7891177129651999859, guid: 213f43732430d8345bdf2670d1ae2dbd, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.702
@@ -590,7 +585,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: a072836df039f6946b28b32e6db5fd52, type: 3}
 --- !u!114 &1697324663 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3195950497079330562, guid: 213f43732430d8345bdf2670d1ae2dbd, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6068307879630869086, guid: 213f43732430d8345bdf2670d1ae2dbd, type: 3}
   m_PrefabInstance: {fileID: 1542977002}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
