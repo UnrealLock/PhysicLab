@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,6 +19,8 @@ public class Task1 : MonoBehaviour, ITask
 
     public bool TaskCondition(ProgressManager obj)
     {
-         return obj.SosketSystem.GetComponent<SocketsSystemScript>().IsAllMatched;
+        SocketsSystemScript socketSystem = obj.SocketSystem.GetComponent<SocketsSystemScript>();
+
+        return socketSystem.IsAllMatched && socketSystem.AssembledCircuit == CircuitType.Forward;
     }
 }

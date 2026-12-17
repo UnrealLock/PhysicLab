@@ -29,12 +29,12 @@ public class ContraptionZoneData : MonoBehaviour
 
     void Start()
     {
-        
+
     }
 
     private void Update()
     {
-        if ((currentConnection == CircuitType.Reverse && Voltage > 0) 
+        if ((currentConnection == CircuitType.Reverse && Voltage > 0)
             || (currentConnection == CircuitType.Forward && Voltage < 0))
             Voltage = 0.0;
     }

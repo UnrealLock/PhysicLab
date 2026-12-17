@@ -1,8 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using System;
-using System.Reflection;
 
 //логика тасков
 public class ProgressManager : MonoBehaviour
@@ -14,7 +11,7 @@ public class ProgressManager : MonoBehaviour
     private bool isPosted;
 
 
-    public GameObject SosketSystem;
+    public GameObject SocketSystem;
     public GameObject ContrataptionZoneData;
     public GameObject SideLampCamera;
     public GameObject PC_Camera;
@@ -40,7 +37,7 @@ public class ProgressManager : MonoBehaviour
                     foreach (var x in tasks)
                     {
                         if (x.TryGetComponent(out ITask printTask))
-                        i++;
+                            i++;
                     }
                 }
                 if (!task.isResolved) break;
@@ -82,7 +79,7 @@ public class ProgressManager : MonoBehaviour
                 foreach (var x in tasks)
                 {
                     if (x.TryGetComponent(out ITask printTask))
-                    i++;
+                        i++;
                 }
             }
         }

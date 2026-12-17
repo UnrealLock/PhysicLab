@@ -1,84 +1,82 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
+/// <summary>
+/// Controls voltage adjustments via clickable dial and syncs its Z-axis rotation.
+/// </summary>
 public class VoltageControllerScript : MonoBehaviour, IClickable
 {
     public double VoltageChangeValue = 0.01;
     private ContraptionZoneData contraptionZoneData;
 
-    public float MinRotationZ = 0f;
-    public float MaxRotationZ = 30f;
+    public float MinRotationZ = -180f;
+    public float MaxRotationZ = 75f;
 
-    // Start is called before the first frame update
+    private bool isOnCooldown = false;
+
     void Start()
     {
         contraptionZoneData = GameObject.FindGameObjectWithTag("ContraptionZone").GetComponent<ContraptionZoneData>();
         SyncRotationToVoltage();
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
+    /// <summary>
+    /// Increases voltage magnitude clockwise.
+    /// </summary>
     public void OnLeftClick()
     {
-        var rotation = transform.eulerAngles;
-
-        if (contraptionZoneData.IsSystemOn)
-        {
-            // increase voltage
-            contraptionZoneData.Voltage = System.Math.Round(contraptionZoneData.Voltage + VoltageChangeValue, 2);
-
-            // wrap around if exceeds max
-            var (min, max) = GetMinMax();
-            if (contraptionZoneData.Voltage > max)
-            {
-                contraptionZoneData.Voltage = min;
-                rotation.z = GetRotationFromVoltage(min);
-            }
-            else
-            {
-                rotation.z += 1f;
-            }
-            transform.eulerAngles = rotation;
-            // start cooldown
-            StartCoroutine(Cooldown(0.2f));
-        }
+        ChangeVoltage(1);
     }
 
+    /// <summary>
+    /// Decreases voltage magnitude counter-clockwise.
+    /// </summary>
     public void OnRightClick()
     {
-        var rotation = transform.eulerAngles;
-        // get contraption zone data
-        if (contraptionZoneData.IsSystemOn)
-        {
-            // decrease voltage
-            contraptionZoneData.Voltage = System.Math.Round(contraptionZoneData.Voltage - VoltageChangeValue, 2);
-            // wrap around if below min
-            var (min, max) = GetMinMax();
-            if (contraptionZoneData.Voltage < min)
-            {
-                contraptionZoneData.Voltage = max;
-                rotation.z = GetRotationFromVoltage(max);
-            }
-            else
-            {
-                rotation.z -= 1f;
-            }
-            transform.eulerAngles = rotation;
-            // start cooldown
-            StartCoroutine(Cooldown(0.2f));
-        }
+        ChangeVoltage(-1);
     }
 
-    System.Collections.IEnumerator Cooldown(float cooldownTimer)
+    /// <summary>
+    /// Updates voltage within [0.0, 0.3] magnitude based on circuit polarity and wraps around on overflow.
+    /// </summary>
+    private void ChangeVoltage(int direction)
     {
-        // Set cooldown flag and wait for the specified time
-        yield return new WaitForSeconds(cooldownTimer);
+        if (!contraptionZoneData.IsSystemOn || isOnCooldown)
+            return;
+
+        // Apply polarity sign based on current circuit connection
+        int sign = contraptionZoneData.currentConnection == CircuitType.Reverse ? -1 : 1;
+
+        double currentMagnitude = Math.Abs(contraptionZoneData.Voltage);
+        double nextMagnitude = Math.Round(currentMagnitude + (VoltageChangeValue * direction), 2);
+
+        // Wrap around within [0.0, 0.3] range
+        if (nextMagnitude > 0.3)
+            nextMagnitude = 0.0;
+        else if (nextMagnitude < 0.0)
+            nextMagnitude = 0.3;
+
+        // Prevent negative zero (-0.0)
+        contraptionZoneData.Voltage = nextMagnitude == 0.0 ? 0.0 : nextMagnitude * sign;
+
+        SyncRotationToVoltage();
+        StartCoroutine(Cooldown(0.2f));
     }
 
+    /// <summary>
+    /// Prevents rapid input clicks for the specified duration.
+    /// </summary>
+    private IEnumerator Cooldown(float cooldownTimer)
+    {
+        isOnCooldown = true;
+        yield return new WaitForSeconds(cooldownTimer);
+        isOnCooldown = false;
+    }
+
+    /// <summary>
+    /// Applies calculated Z-axis angle to the dial transform.
+    /// </summary>
     private void SyncRotationToVoltage()
     {
         var rot = transform.eulerAngles;
@@ -86,21 +84,25 @@ public class VoltageControllerScript : MonoBehaviour, IClickable
         transform.eulerAngles = rot;
     }
 
+    /// <summary>
+    /// Maps voltage magnitude [0.0, 0.3] to Z-axis rotation [MinRotationZ, MaxRotationZ].
+    /// </summary>
     private float GetRotationFromVoltage(double voltage)
     {
-        float t = (float)(voltage / 0.3);
+        float t = Mathf.InverseLerp(0.0f, 0.3f, (float)Math.Abs(voltage));
         return Mathf.Lerp(MinRotationZ, MaxRotationZ, t);
     }
 
-    Tuple<double, double> GetMinMax()
+    /// <summary>
+    /// Resets voltage to 0.0 and returns the dial rotation to MinRotationZ (-180).
+    /// </summary>
+    public void ResetVoltage()
     {
-        switch (contraptionZoneData.currentConnection)
+        if (contraptionZoneData != null)
         {
-            case CircuitType.Forward:
-                return Tuple.Create(0.0, 0.3);
-            case CircuitType.Reverse:
-                return Tuple.Create(-0.3, 0.0);
+            contraptionZoneData.Voltage = 0.0;
         }
-        return Tuple.Create(double.MinValue, double.MaxValue);
+
+        SyncRotationToVoltage();
     }
 }

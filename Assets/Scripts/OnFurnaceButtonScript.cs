@@ -4,8 +4,11 @@ using UnityEngine;
 public class OnFurnaceButtonScript : MonoBehaviour, IClickable
 {
     [SerializeField] private GameObject message;
+    [SerializeField] private GameObject messageFurnace;
     ContraptionZoneData contraptionZoneData;
     SocketsSystemScript socketsSystemScript;
+
+    AppScript appScript;
 
     // Flag to indicate if the system is activated
     public bool IsActivated = false;
@@ -29,6 +32,11 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
         {
             FinishFurnace();
         }
+
+        if (appScript == null)
+        {
+            appScript = GameObject.FindGameObjectWithTag("App").GetComponent<AppScript>();
+        }
     }
     void StartFurnace()
     {
@@ -43,7 +51,7 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
         //mat.SetColor("_EmissionColor", Color.red * 1f);
         // Rotate the switch
         var rot = transform.eulerAngles;
-        rot.x -= rotationDelta;
+        rot.x += rotationDelta;
         transform.eulerAngles = rot;
         // Set activated flag
         contraptionZoneData.IsFurnaceOn = true;
@@ -61,7 +69,7 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
         //mat.SetColor("_EmissionColor", Color.black);
         // Rotate the switch
         var rot = transform.eulerAngles;
-        rot.x += rotationDelta;
+        rot.x -= rotationDelta;
         transform.eulerAngles = rot;
         // Reset activated flag
         contraptionZoneData.IsFurnaceOn = false;
@@ -74,7 +82,7 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
         yield return new WaitForSeconds(cooldownTimer);
     }
 
-    IEnumerator ShowMessage() // message if the sockets are matched wrong
+    IEnumerator ShowMessage(GameObject message) // message if the sockets are matched wrong
     {
         message.SetActive(true);
         yield return new WaitForSeconds(1.2f);
@@ -83,7 +91,7 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
 
     public void OnLeftClick()
     {
-        if (!contraptionZoneData.IsFurnaceOn && socketsSystemScript.IsAllMatched && !IsActivated)
+        if (!contraptionZoneData.IsFurnaceOn && socketsSystemScript.IsAllMatched && !IsActivated && appScript.IsTempCorrect)
         {
             StartFurnace();
             StartCoroutine(Cooldown(0.5f));
@@ -93,9 +101,13 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
             FinishFurnace();
             StartCoroutine(Cooldown(0.5f));
         }
-        else
+        else if (!socketsSystemScript.IsAllMatched)
         {
-            StartCoroutine(ShowMessage());
+            StartCoroutine(ShowMessage(message));
+        }
+        else if (!appScript.IsTempCorrect)
+        {
+            StartCoroutine(ShowMessage(messageFurnace));
         }
     }
 

@@ -1,9 +1,7 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Net;
+using System.Linq;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class AppScript : MonoBehaviour
@@ -28,6 +26,14 @@ public class AppScript : MonoBehaviour
     //For Tasks
     public bool IsTempCorrect = false;
 
+    private static readonly double[] Task4Required = { 0.0, 0.05, 0.10, 0.15, 0.20, 0.22, 0.24, 0.26, 0.28, 0.30 };
+    public bool IsTask4Correct => savedVoltages != null && Task4Required.All(req => savedVoltages.Contains(req));
+
+    private static readonly double[] Task6Required = { 0.0, -0.02, -0.04, -0.06, -0.08, -0.10, -0.15, -0.20, -0.25, -0.30 };
+    public bool IsTask6Correct => savedVoltages != null && Task6Required.All(req => savedVoltages.Contains(req));
+
+    public bool IsTask8Correct => savedTemperatures != null && savedTemperatures.Count >= 10;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -36,7 +42,7 @@ public class AppScript : MonoBehaviour
         graphicPage = gameObject.transform.GetChild(1).gameObject;
         resultPage = gameObject.transform.GetChild(2).gameObject;
         graphCreatorScript = gameObject.transform.GetComponent<GraphCreatorScript>();
-        secondGraphCreatorScript = gameObject.transform.GetComponent <SecondGraphCreatorScript>();
+        secondGraphCreatorScript = gameObject.transform.GetComponent<SecondGraphCreatorScript>();
         savedVoltages = new List<double>();
         savedTemperatures = new List<double>();
         tempField = resultPage.transform.GetChild(1).GetChild(1).GetComponent<TextMeshProUGUI>();
@@ -107,7 +113,8 @@ public class AppScript : MonoBehaviour
         }
     }
 
-    void MonitoreAmperage() {
+    void MonitoreAmperage()
+    {
         var amperageField = transform.GetChild(1).GetChild(1);
         // Get amperage text component
         var amperageText = amperageField.GetChild(1).GetComponent<TextMeshProUGUI>();
@@ -203,11 +210,11 @@ public class AppScript : MonoBehaviour
         var amperageField = transform.GetChild(2).GetChild(2);
         var amperageText = amperageField.GetChild(1).GetComponent<TextMeshProUGUI>();
         var amperageValue = float.Parse(amperageText.text);
-        if (savedTemperatures.Contains(System.Math.Round(temperatureValue, 3)) || !contraptionZoneData.IsSystemOn 
-            || (contraptionZoneData.Voltage + 0.3) < -0.001 || !IsTempCorrect 
+        if (savedTemperatures.Contains(System.Math.Round(temperatureValue, 3)) || !contraptionZoneData.IsSystemOn
+            || (contraptionZoneData.Voltage + 0.3) < -0.001 || !IsTempCorrect
             || contraptionZoneData.currentConnection != CircuitType.Reverse) return;
         savedTemperatures.Add(System.Math.Round(temperatureValue, 3));
-        secondGraphCreatorScript.AddLineToGraph(1000 / temperatureValue, 
+        secondGraphCreatorScript.AddLineToGraph(1000 / temperatureValue,
             (float)System.Math.Log(System.Math.Abs(amperageValue)));
     }
 

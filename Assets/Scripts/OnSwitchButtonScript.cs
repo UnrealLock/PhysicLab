@@ -46,7 +46,7 @@ public class OnSwitchButtonScript : MonoBehaviour, IClickable
         //mat.SetColor("_EmissionColor", Color.red * 1f);
         // Rotate the switch
         var rot = transform.eulerAngles;
-        rot.x -= rotationDelta;
+        rot.x += rotationDelta;
         transform.eulerAngles = rot;
         // Set activated flag
         IsActivated = true;
@@ -63,7 +63,7 @@ public class OnSwitchButtonScript : MonoBehaviour, IClickable
         //mat.SetColor("_EmissionColor", Color.black);
         // Rotate the switch
         var rot = transform.eulerAngles;
-        rot.x += rotationDelta;
+        rot.x -= rotationDelta;
         transform.eulerAngles = rot;
         // Reset activated flag
         IsActivated = false;
