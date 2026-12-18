@@ -229,7 +229,7 @@ public class AppScript : MonoBehaviour
         var upBound = Math.Round(Math.Log(Math.Abs(revAmperageNew)), 1, MidpointRounding.AwayFromZero);
         for (int i = 0; i < labels.childCount; ++i)
         {
-            labels.GetChild(i).GetComponent<TextMeshProUGUI>().text = upBound.ToString();
+            labels.GetChild(i).GetComponent<TextMeshProUGUI>().text = NormaliseValue((float)upBound,1);
             upBound -= 0.1;
         }
     }
