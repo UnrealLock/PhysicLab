@@ -14,11 +14,12 @@ public class VoltageControllerScript : MonoBehaviour, IClickable
     public float MaxRotationZ = 75f;
 
     private bool isOnCooldown = false;
+    private double currentMagnitude = 0.0;
 
     void Start()
     {
         contraptionZoneData = GameObject.FindGameObjectWithTag("ContraptionZone").GetComponent<ContraptionZoneData>();
-        SyncRotationToVoltage();
+        SetRandomInitialVoltage();
     }
 
     /// <summary>
@@ -45,20 +46,15 @@ public class VoltageControllerScript : MonoBehaviour, IClickable
         if (!contraptionZoneData.IsSystemOn || isOnCooldown)
             return;
 
-        // Apply polarity sign based on current circuit connection
-        int sign = contraptionZoneData.currentConnection == CircuitType.Reverse ? -1 : 1;
-
-        double currentMagnitude = Math.Abs(contraptionZoneData.Voltage);
         double nextMagnitude = Math.Round(currentMagnitude + (VoltageChangeValue * direction), 2);
 
-        // Wrap around within [0.0, 0.3] range
         if (nextMagnitude > 0.3)
             nextMagnitude = 0.0;
         else if (nextMagnitude < 0.0)
             nextMagnitude = 0.3;
 
-        // Prevent negative zero (-0.0)
-        contraptionZoneData.Voltage = nextMagnitude == 0.0 ? 0.0 : nextMagnitude * sign;
+        currentMagnitude = nextMagnitude;
+        ApplyVoltageWithPolarity();
 
         SyncRotationToVoltage();
         StartCoroutine(Cooldown(0.2f));
@@ -85,6 +81,34 @@ public class VoltageControllerScript : MonoBehaviour, IClickable
     }
 
     /// <summary>
+    /// Sets a random valid initial voltage within [0.0, 0.3] aligned to VoltageChangeValue and syncs the dial.
+    /// </summary>
+    public void SetRandomInitialVoltage()
+    {
+        if (contraptionZoneData == null)
+            return;
+
+        int maxSteps = Mathf.RoundToInt((float)(0.3 / VoltageChangeValue));
+        int randomStep = UnityEngine.Random.Range(0, maxSteps + 1);
+
+        currentMagnitude = Math.Round(randomStep * VoltageChangeValue, 2);
+        ApplyVoltageWithPolarity();
+        SyncRotationToVoltage();
+    }
+
+    /// <summary>
+    /// Applies the current circuit polarity sign to the stored voltage magnitude.
+    /// </summary>
+    public void ApplyVoltageWithPolarity()
+    {
+        if (contraptionZoneData == null)
+            return;
+
+        int sign = contraptionZoneData.currentConnection == CircuitType.Reverse ? -1 : 1;
+        contraptionZoneData.Voltage = currentMagnitude == 0.0 ? 0.0 : currentMagnitude * sign;
+    }
+
+    /// <summary>
     /// Maps voltage magnitude [0.0, 0.3] to Z-axis rotation [MinRotationZ, MaxRotationZ].
     /// </summary>
     private float GetRotationFromVoltage(double voltage)
@@ -101,6 +125,7 @@ public class VoltageControllerScript : MonoBehaviour, IClickable
         if (contraptionZoneData != null)
         {
             contraptionZoneData.Voltage = 0.0;
+            currentMagnitude = 0.0;
         }
 
         SyncRotationToVoltage();

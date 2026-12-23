@@ -5,6 +5,8 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
 {
     [SerializeField] private GameObject message;
     [SerializeField] private GameObject messageFurnace;
+    [SerializeField] private GameObject messageFurnaceSwitch;
+
     ContraptionZoneData contraptionZoneData;
     SocketsSystemScript socketsSystemScript;
 
@@ -105,7 +107,14 @@ public class OnFurnaceButtonScript : MonoBehaviour, IClickable
         {
             StartCoroutine(ShowMessage(message));
         }
-        else if (!appScript.IsTempCorrect)
+        else if (socketsSystemScript.IsAllMatched
+            && socketsSystemScript.AssembledCircuit == CircuitType.Forward)
+        {
+            StartCoroutine(ShowMessage(messageFurnaceSwitch));
+        }
+        else if (socketsSystemScript.IsAllMatched
+            && !appScript.IsTempCorrect
+            && socketsSystemScript.AssembledCircuit == CircuitType.Reverse)
         {
             StartCoroutine(ShowMessage(messageFurnace));
         }

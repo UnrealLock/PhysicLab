@@ -5,6 +5,9 @@ public class ContraptionZoneData : MonoBehaviour
     // Flag to indicate if the system is on
     [SerializeField] private OnSwitchButtonScript onSwitchSystemData;
     [SerializeField] private SocketsSystemScript socketsSystemScript;
+    [SerializeField] private VoltageControllerScript voltageController;
+    private CircuitType lastConnection;
+
     public bool IsSystemOn => onSwitchSystemData != null && onSwitchSystemData.IsActivated;
     public bool IsFurnaceOn = false;
     public CircuitType currentConnection => socketsSystemScript.AssembledCircuit;
@@ -29,13 +32,18 @@ public class ContraptionZoneData : MonoBehaviour
 
     void Start()
     {
-
+        lastConnection = currentConnection;
     }
 
     private void Update()
     {
-        if ((currentConnection == CircuitType.Reverse && Voltage > 0)
-            || (currentConnection == CircuitType.Forward && Voltage < 0))
-            Voltage = 0.0;
+        if (currentConnection != lastConnection)
+        {
+            lastConnection = currentConnection;
+            if (voltageController != null)
+            {
+                voltageController.ApplyVoltageWithPolarity();
+            }
+        }
     }
 }
