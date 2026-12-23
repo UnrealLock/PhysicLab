@@ -9,7 +9,7 @@ public class SecondGraphCreatorScript : MonoBehaviour
     ContraptionZoneData contraptionZoneData;
     // Test graph data
     List<double> testXList = new List<double>() { 3.1, 3.15, 3.2, 3.25, 3.3, 3.35, 3.4 };
-    List<double> testYList = new List<double>() { 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3 };
+    List<double> testYList = new List<double>() { -0.8, -0.4, -0.2, 0, 0.2, 0.4, 0.8 };
     // Lists to store graph points
     List<double> xList = new List<double>();
     List<double> yList = new List<double>();
@@ -19,7 +19,7 @@ public class SecondGraphCreatorScript : MonoBehaviour
     // Scale of how much graph height is reduced
     double scale;
     // Size of one pixel in graph units
-    double pixelSize = 2.12;
+    double pixelSize = 2.125;
     // Pixels per graph unit
     double xPixels = 10;
     double yPixels = 20;
@@ -41,7 +41,7 @@ public class SecondGraphCreatorScript : MonoBehaviour
         graphField = transform.GetChild(2).GetChild(3).GetChild(1).gameObject;
         zero = transform.GetChild(2).GetChild(3).GetChild(0).localPosition;
         // Set scale of graph rectangle by hands
-        scale = graphField.GetComponent<RectTransform>().rect.size.x / graphField.GetComponent<RectTransform>().rect.size.y - 0.85;
+        scale = graphField.GetComponent<RectTransform>().rect.size.x / graphField.GetComponent<RectTransform>().rect.size.y - 0.8755;
         // Load dot and line prefabs
         dotObj = Resources.Load<GameObject>("Objects/Pc/App/Dot");
         lineObj = Resources.Load<GameObject>("Objects/Pc/App/Line");
@@ -51,7 +51,7 @@ public class SecondGraphCreatorScript : MonoBehaviour
             / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
         var revAmperageNew = mn * 10e5 * (exponent - 1);
         var upBound = Math.Round(Math.Log(Math.Abs(revAmperageNew)), 1, MidpointRounding.AwayFromZero);
-        yTrueFirstValue = upBound - (transform.GetChild(2).transform.GetChild(3).GetChild(2).childCount - 1) * 0.1;
+        yTrueFirstValue = upBound - (transform.GetChild(2).transform.GetChild(3).GetChild(2).childCount - 2) * 0.1;
         //AddTestLines();
     }
 

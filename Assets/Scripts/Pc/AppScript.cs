@@ -75,6 +75,7 @@ public class AppScript : MonoBehaviour
                 contraptionZoneData.RoomTemperature += 2.0 / updateRate;
                 tempField.text = NormaliseValue((float)contraptionZoneData.RoomTemperature + 273, 1);
                 timer = 0;
+                MonitoreAmperage();
                 MonitoreRevAmperage();
             }
         }
@@ -86,6 +87,7 @@ public class AppScript : MonoBehaviour
                 contraptionZoneData.RoomTemperature -= 1.0 / updateRate;
                 tempField.text = NormaliseValue((float)contraptionZoneData.RoomTemperature + 273, 1);
                 timer = 0;
+                MonitoreAmperage();
                 MonitoreRevAmperage();
             }
         }
@@ -164,9 +166,7 @@ public class AppScript : MonoBehaviour
         if (Time.time - lastTimeUsed < CooldownDuration)
             return;
         lastTimeUsed = Time.time;
-        var randomValue = UnityEngine.Random.value / 10f;
-        if (randomValue > 0.095)
-            return;
+        float randomValue = UnityEngine.Random.Range(0f, 0.05f);
         var revAmperageText = transform.GetChild(1).GetChild(2).GetChild(1).GetComponent<TextMeshProUGUI>();
         revAmperageText.text = NormaliseValue((float)contraptionZoneData.RevAmperage + randomValue, 2);
         resultPage.transform.GetChild(2).GetChild(1).GetComponent<TextMeshProUGUI>().text =
@@ -226,7 +226,7 @@ public class AppScript : MonoBehaviour
         var exponent = Math.Exp(1 * ContraptionZoneData.elCharge * -0.3
             / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
         var revAmperageNew = mn * 10e5 * (exponent - 1);
-        var upBound = Math.Round(Math.Log(Math.Abs(revAmperageNew)), 1, MidpointRounding.AwayFromZero);
+        var upBound = Math.Round(Math.Log(Math.Abs(revAmperageNew)), 1, MidpointRounding.AwayFromZero) + 0.1;
         for (int i = 0; i < labels.childCount; ++i)
         {
             labels.GetChild(i).GetComponent<TextMeshProUGUI>().text = NormaliseValue((float)upBound,1);
