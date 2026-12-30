@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.Hierarchy;
 using UnityEngine;
 
@@ -19,14 +20,17 @@ public class SecondGraphCreatorScript : MonoBehaviour
     // Scale of how much graph height is reduced
     double scale;
     // Size of one pixel in graph units
-    double pixelSize = 2.125;
+    double pixelSize = 1.0625;
     // Pixels per graph unit
     double xPixels = 10;
     double yPixels = 20;
     // First graph values for scaling
-    double xFirstValue = 0.1;
+    double xFirstValue = 0.05;
+    double xTrueFirstValue = 0;
+    double leftBound = 0;
     double yFirstValue = 0.1;
     double yTrueFirstValue = 0;
+    double upBound = 0;
     // References to game objects
     GameObject graphField;
     GameObject dotObj;
@@ -41,17 +45,11 @@ public class SecondGraphCreatorScript : MonoBehaviour
         graphField = transform.GetChild(2).GetChild(3).GetChild(1).gameObject;
         zero = transform.GetChild(2).GetChild(3).GetChild(0).localPosition;
         // Set scale of graph rectangle by hands
-        scale = graphField.GetComponent<RectTransform>().rect.size.x / graphField.GetComponent<RectTransform>().rect.size.y - 0.8755;
+        scale = graphField.GetComponent<RectTransform>().rect.size.x / graphField.GetComponent<RectTransform>().rect.size.y - 0.752;
         // Load dot and line prefabs
         dotObj = Resources.Load<GameObject>("Objects/Pc/App/Dot");
         lineObj = Resources.Load<GameObject>("Objects/Pc/App/Line");
-        var mn = Math.Exp((-1 * contraptionZoneData.PermZone * ContraptionZoneData.elCharge)
-            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
-        var exponent = Math.Exp(1 * ContraptionZoneData.elCharge * -0.3
-            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
-        var revAmperageNew = mn * 10e5 * (exponent - 1);
-        var upBound = Math.Round(Math.Log(Math.Abs(revAmperageNew)), 1, MidpointRounding.AwayFromZero);
-        yTrueFirstValue = upBound - (transform.GetChild(2).transform.GetChild(3).GetChild(2).childCount - 2) * 0.1;
+        SetGraph();
         //AddTestLines();
     }
 
@@ -61,13 +59,48 @@ public class SecondGraphCreatorScript : MonoBehaviour
 
     }
 
+    // Масштабирование графика и установка подписей осей
+    void SetGraph()
+    {
+        // Get references to result page and axis labels
+        var resultPage = transform.GetChild(2);
+        var yLabels = resultPage.transform.GetChild(3).GetChild(2);
+        // Calculate upper bound for y-axis based on contraption zone data
+        var mn = Math.Exp((-1 * contraptionZoneData.PermZone * ContraptionZoneData.elCharge)
+            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
+        var exponent = Math.Exp(1 * ContraptionZoneData.elCharge * -0.3
+            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
+        var revAmperageNew = mn * 10e5 * (exponent - 1);
+        upBound = Math.Round(Math.Log(Math.Abs(revAmperageNew)), 1) + 0.1;
+        // Calculate true first value for y-axis based on upper bound and number of labels
+        yTrueFirstValue = upBound - (transform.GetChild(2).transform.GetChild(3).GetChild(2).childCount - 1) * 0.1;
+        // Set y-axis labels based on calculated bounds
+        for (int i = 0; i < yLabels.childCount; ++i)
+        {
+            yLabels.GetChild(i).GetComponent<TextMeshProUGUI>().text = AppScript.NormaliseValue((float)upBound, 1);
+            upBound -= 0.1;
+        }
+        // Get reference to x-axis labels and calculate left bound based on contraption zone data
+        var xLabels = resultPage.transform.GetChild(3).GetChild(3);
+        var unedLeftBound = 1000 / (contraptionZoneData.RoomTemperature + 273 + 20);
+        leftBound = (float)(Math.Floor(unedLeftBound / 0.05) * 0.05);
+        // Calculate true first value for x-axis
+        xTrueFirstValue = leftBound;
+        // Set x-axis labels based on calculated bounds
+        for (int i = 0; i < xLabels.childCount; ++i)
+        {
+            xLabels.GetChild(i).GetComponent<TextMeshProUGUI>().text = AppScript.NormaliseValue((float)leftBound, 2);
+            leftBound += 0.05;
+        }
+    }
+
     public void AddLineToGraph(float voltage, float amperage)
     {
         // Calculate graph coordinates
         var x = voltage;
         var y = amperage;
         // Adjust x coordinate to align with graph scale
-        x -= 3.1f;
+        x -= (float)xTrueFirstValue;
         y -= (float)yTrueFirstValue;
         // Store coordinates in lists
         xList.Add(x);
@@ -106,5 +139,5 @@ public class SecondGraphCreatorScript : MonoBehaviour
         //Drawing graphs with test data to check its work
         for (int i = 0; i < testXList.Count; ++i)
             AddLineToGraph((float)testXList[i], (float)testYList[i]);
-    }      
+    }
 }

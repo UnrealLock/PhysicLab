@@ -47,7 +47,6 @@ public class AppScript : MonoBehaviour
         savedTemperatures = new List<double>();
         tempField = resultPage.transform.GetChild(1).GetChild(1).GetComponent<TextMeshProUGUI>();
         //tempField.text = NormaliseValue((float)contraptionZoneData.RoomTemperature + 273, 1);
-        SetSecondGraph();
     }
 
     // Update is called once per frame
@@ -211,29 +210,14 @@ public class AppScript : MonoBehaviour
         var amperageText = amperageField.GetChild(1).GetComponent<TextMeshProUGUI>();
         var amperageValue = float.Parse(amperageText.text);
         if (savedTemperatures.Contains(System.Math.Round(temperatureValue, 3)) || !contraptionZoneData.IsSystemOn
-            || (contraptionZoneData.Voltage + 0.3) < -0.001 || !IsTempCorrect
+            || (contraptionZoneData.Voltage + 0.3) > 0.001 || !IsTempCorrect
             || contraptionZoneData.currentConnection != CircuitType.Reverse) return;
         savedTemperatures.Add(System.Math.Round(temperatureValue, 3));
         secondGraphCreatorScript.AddLineToGraph(1000 / temperatureValue,
             (float)System.Math.Log(System.Math.Abs(amperageValue)));
     }
 
-    void SetSecondGraph()
-    {
-        var labels = resultPage.transform.GetChild(3).GetChild(2);
-        var mn = Math.Exp((-1 * contraptionZoneData.PermZone * ContraptionZoneData.elCharge)
-            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
-        var exponent = Math.Exp(1 * ContraptionZoneData.elCharge * -0.3
-            / (ContraptionZoneData.k * (contraptionZoneData.RoomTemperature + 273 + 20)));
-        var revAmperageNew = mn * 10e5 * (exponent - 1);
-        var upBound = Math.Round(Math.Log(Math.Abs(revAmperageNew)), 1, MidpointRounding.AwayFromZero) + 0.1;
-        for (int i = 0; i < labels.childCount; ++i)
-        {
-            labels.GetChild(i).GetComponent<TextMeshProUGUI>().text = NormaliseValue((float)upBound,1);
-            upBound -= 0.1;
-        }
-    }
-
+    
     public void ShowResultPage()
     {
         // Show result page and hide graphic page
@@ -280,7 +264,7 @@ public class AppScript : MonoBehaviour
         }
     }
 
-    string NormaliseValue(float value, int degree)
+    public static string NormaliseValue(float value, int degree)
     {
         //Convert float to string with necessary number of decimal places
         var stringValue = System.Math.Round(value, degree).ToString();
